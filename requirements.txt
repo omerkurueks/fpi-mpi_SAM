@@ -1,4 +1,4 @@
-﻿# FPI ROI Metal Detection System - Gereksinimler
+﻿# FPI ROI Metal Detection System with 3D Keypoint Tracking - Gereksinimler
 
 # Core ML Libraries
 torch>=2.0.0
@@ -6,10 +6,17 @@ torchvision>=0.15.0
 ultralytics>=8.0.0
 supervision>=0.20.0
 
-# Image Processing
+# Image Processing & Computer Vision
 Pillow>=9.0.0
 opencv-python>=4.5.0
+opencv-contrib-python>=4.5.0
 numpy>=1.21.0
+
+# 3D Processing & Scientific Computing
+scipy>=1.9.0
+scikit-learn>=1.2.0
+matplotlib>=3.5.0
+mpl_toolkits>=1.0.0
 
 # Utilities
 huggingface-hub>=0.15.0
@@ -17,8 +24,13 @@ tqdm>=4.60.0
 
 # Development (Optional)
 jupyter>=1.0.0
-matplotlib>=3.5.0
 
 # YOLOE Dependencies
 git+https://github.com/THU-MIG/yoloe.git#subdirectory=third_party/ml-mobileclip
 git+https://github.com/THU-MIG/yoloe.git
+
+# Additional packages for 3D Keypoint Tracking
+# NOTE: Eğer sistem kurulumu sırasında sorun yaşarsanız aşağıdaki komutları terminal üzerinden çalıştırın:
+# pip install opencv-python==4.8.1.78
+# pip install opencv-contrib-python==4.8.1.78
+# pip install scipy scikit-learn matplotlib

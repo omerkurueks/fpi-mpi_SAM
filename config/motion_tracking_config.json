@@ -1,0 +1,113 @@
+{
+  "motion_tracking": {
+    "motion_threshold": 10.0,
+    "rotation_threshold": 0.15,
+    "pickup_threshold": 15.0,
+    "drop_threshold": -15.0,
+    "max_history": 30,
+    "confidence_threshold": 0.5,
+    "matching_distance_threshold": 50.0,
+    "min_event_duration": 3,
+    "max_event_gap": 5
+  },
+  "camera_calibration": {
+    "camera_matrix": [
+      [
+        800.0,
+        0.0,
+        320.0
+      ],
+      [
+        0.0,
+        800.0,
+        240.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_coeffs": [
+      [
+        0.0
+      ],
+      [
+        0.0
+      ],
+      [
+        0.0
+      ],
+      [
+        0.0
+      ]
+    ]
+  },
+  "roi_settings": {
+    "default_roi": [
+      235,
+      1010,
+      780,
+      1241
+    ],
+    "roi_margin": 50
+  },
+  "performance": {
+    "max_fps": 15,
+    "processing_threads": 2,
+    "queue_size": 5
+  },
+  "visualization": {
+    "show_keypoints": true,
+    "show_bbox": true,
+    "show_motion_vectors": true,
+    "show_rotation_indicators": true,
+    "overlay_transparency": 0.7,
+    "colors": {
+      "normal_object": [
+        0,
+        255,
+        0
+      ],
+      "manipulated_object": [
+        0,
+        255,
+        255
+      ],
+      "pickup_event": [
+        0,
+        255,
+        0
+      ],
+      "drop_event": [
+        0,
+        0,
+        255
+      ],
+      "rotate_event": [
+        255,
+        0,
+        255
+      ],
+      "move_event": [
+        255,
+        255,
+        0
+      ]
+    }
+  },
+  "alerts": {
+    "enable_audio": false,
+    "enable_notifications": true,
+    "pickup_alert": true,
+    "unauthorized_movement": true,
+    "object_theft_detection": true,
+    "alert_cooldown": 5.0
+  },
+  "logging": {
+    "save_motion_events": true,
+    "save_session_reports": true,
+    "save_debug_frames": false,
+    "log_level": "INFO"
+  }
+}
