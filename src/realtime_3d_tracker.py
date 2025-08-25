@@ -1,23 +1,155 @@
 """
-Real-time 3D Keypoint Tracking with Camera
-Bu modül kamera veya video dosyası üzerinden real-time 3D tracking yapar.
+Simple Real-time 3D Tracker - NO MENUS!
+Karmaşık menü sistemleri kaldırıldı, direkt RTSP ile çalışır!
 """
 
 import cv2
 import numpy as np
-import torch
-from datetime import datetime
-import json
-import os
 import time
-from typing import Optional, List, Tuple
-import threading
-import queue
+from datetime import datetime
+import sys
+import os
 
-from keypoint_3d_tracker import KeyPoint3DTracker, Object3DPose
-from main_3d_enhanced import Enhanced3DMetalDetector
+class SimpleRealTime3DTracker:
+    """Basit Real-time 3D Tracker - Menüsüz!"""
+    
+    def __init__(self, rtsp_url="rtsp://admin:HeysemAI246@192.168.150.59"):
+        """Direkt RTSP URL ile başlatıcı"""
+        self.rtsp_url = rtsp_url
+        self.detector = None
+        self.frame_count = 0
+        self.detection_count = 0
+        
+        print("🚀 Simple Real-time 3D Tracker başlatılıyor...")
+        print(f"🔗 RTSP: {rtsp_url}")
+        print("📋 Basit kontroller: 'q'=Çıkış, 's'=Kaydet")
+        
+        # Enhanced detector import
+        try:
+            from main_3d_enhanced import Enhanced3DMetalDetector
+            self.detector = Enhanced3DMetalDetector()
+            print("✅ 3D Detector hazır!")
+        except Exception as e:
+            print(f"❌ Detector hatası: {e}")
+    
+    def start_simple_tracking(self):
+        """Basit tracking başlat - menü yok!"""
+        print("\n📡 RTSP bağlantısı kuruluyor...")
+        
+        cap = cv2.VideoCapture(self.rtsp_url)
+        cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+        
+        if not cap.isOpened():
+            print("❌ RTSP bağlantısı başarısız!")
+            return
+        
+        print("✅ RTSP bağlantısı başarılı!")
+        print("🎯 Tracking başladı...\n")
+        
+        try:
+            while True:
+                ret, frame = cap.read()
+                if not ret:
+                    print("⚠️ Frame alınamadı...")
+                    continue
+                
+                self.frame_count += 1
+                
+                # Her 3 frame'de detection
+                if self.frame_count % 3 == 0:
+                    detections = self._simple_detect(frame)
+                    frame = self._simple_draw(frame, detections)
+                
+                # Basit overlay
+                self._simple_overlay(frame)
+                
+                # Display
+                cv2.imshow('Simple 3D Tracker', frame)
+                
+                # Controls
+                key = cv2.waitKey(1) & 0xFF
+                if key == ord('q'):
+                    break
+                elif key == ord('s'):
+                    self._simple_save(frame)
+                
+        except KeyboardInterrupt:
+            print("\n⏹️ Durduruldu!")
+            
+        finally:
+            cap.release()
+            cv2.destroyAllWindows()
+            self._simple_report()
+    
+    def _simple_detect(self, frame):
+        """Basit detection"""
+        if not self.detector:
+            return []
+        
+        try:
+            from PIL import Image
+            import supervision as sv
+            
+            pil_frame = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+            results = self.detector.model.predict(pil_frame, conf=0.1, verbose=False)
+            
+            if not results:
+                return []
+            
+            detections = sv.Detections.from_ultralytics(results[0])
+            
+            detection_list = []
+            for i in range(len(detections.xyxy)):
+                x1, y1, x2, y2 = detections.xyxy[i].astype(int)
+                conf = float(detections.confidence[i])
+                
+                detection_list.append({
+                    'bbox': [x1, y1, x2, y2],
+                    'confidence': conf
+                })
+            
+            self.detection_count += len(detection_list)
+            return detection_list
+            
+        except:
+            return []
+    
+    def _simple_draw(self, frame, detections):
+        """Basit çizim"""
+        for det in detections:
+            x1, y1, x2, y2 = det['bbox']
+            conf = det['confidence']
+            
+            color = (0, 255, 0) if conf > 0.3 else (0, 255, 255)
+            
+            cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
+            cv2.putText(frame, f"{conf:.2f}", (x1, y1-10), 
+                       cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
+        
+        return frame
+    
+    def _simple_overlay(self, frame):
+        """Basit overlay"""
+        cv2.putText(frame, f"Frame: {self.frame_count}", 
+                   (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
+        cv2.putText(frame, f"Detections: {self.detection_count}", 
+                   (10, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
+    
+    def _simple_save(self, frame):
+        """Basit kaydetme"""
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = f"output/simple_3d_{timestamp}.jpg"
+        cv2.imwrite(filename, frame)
+        print(f"📷 Kaydedildi: {filename}")
+    
+    def _simple_report(self):
+        """Basit rapor"""
+        print(f"\n✅ Basit tracking tamamlandı!")
+        print(f"📹 Frame: {self.frame_count}")
+        print(f"🔍 Detection: {self.detection_count}")
 
 
+# ESKI KARMAŞIK SİSTEM - KULLANILMIYOR ARTIK
 class RealTime3DTracker:
     """Real-time 3D tracking sistemi"""
     
